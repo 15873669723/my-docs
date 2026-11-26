@@ -3,7 +3,7 @@
 **姓名：** ChenLi
 **小组仓库：** https://github.com/aaa-course-project/pi-hunnu-2026
 **课程仓库：** https://github.com/hunnuOpenSourceSoftware2026/pi-hunnu-2026
-**完成日期：** 2026-11-23
+**完成日期：** 2026-11-26
 
 ---
 
@@ -43,9 +43,9 @@ Node.js 版本满足 `package.json` 的 `engines.node >= 22.19.0` 要求。
 
 > **说明：** 源码在实践课2 已通过 GitHub 网页 Download ZIP 获取并解压到 `D:\AAAAshixun\pi-hunnu-2026`。提交编号 `c3cc91632d0a1950fb122605b190233f2aa0006e` 通过 GitHub API 核对确认，与 `main` 分支 HEAD 一致。
 
-### 2. S3 截图（源码验证）
+### 2. 源码验证截图
 
-![S3 源码验证](images/S1.png)
+![源码验证](images/S1.png)
 
 > 上图显示本地路径、远端地址（origin 指向小组仓库 `aaa-course-project/pi-hunnu-2026`）、分支 `main` 和完整提交编号。
 
@@ -65,7 +65,7 @@ Node.js 版本满足 `package.json` 的 `engines.node >= 22.19.0` 要求。
 
 ### 2. 构建配置
 
-根 `package.json` 的 `scripts.build`：
+根 `package.json` 的 `scripts.build`（完整脚本见 S3 截图）：
 
 ```json
 "build": "cd packages/telemetry && npm run build && cd ../schema && npm run build && ..."
@@ -77,7 +77,9 @@ Node.js 版本满足 `package.json` 的 `engines.node >= 22.19.0` 要求。
 
 `engines.node` 声明 `>=22.19.0`，npm 安装时若当前 Node 版本不满足会输出 `EBADENGINE` 警告（不阻断安装）。
 
-![S2 构建配置](images/S2-build-config.png)
+**S3 截图（构建配置）：** 用 node 直接读取根 `package.json`，输出 `engines.node` 与 `scripts.build`、`scripts["build:offline"]` 两条完整构建脚本：
+
+![S3 构建配置](images/S3.png)
 
 ---
 
@@ -140,17 +142,17 @@ npm run build:offline
 
 输出 `1.5.2`，exit 0。pi-test.bat 内部调用 PowerShell 执行 `pi-test.ps1`，ps1 用 Node.js 直接跑源码 `packages/coding-agent/src/cli.ts`（通过 `--import source-resolver.ts` 解析 TS）。
 
-### 2. 交互测试（print 模式）
+### 2. 交互测试（真实终端）
 
 ```powershell
-.\pi-test.bat --print "你好 Pi"
+.\pi-test.bat
 ```
 
-Pi 调用 DeepSeek 模型，回复：**"你好。有什么可以帮你的？"**，exit 0。
+进入 pi 交互界面（TUI），输入 `你好 Pi`，Pi 调用 DeepSeek 模型（deepseek-v4-pro），回复：**"你好。有什么可以帮你的？"**，exit 0。
 
-> **说明：** 任务文档要求交互模式（直接 `.\pi-test.bat`，输入"你好 Pi"后 Ctrl+D 退出）。因本环境为非交互式终端，改用等效的 `--print` 模式验证（输入固定 prompt，获取模型回复，exit 0）。两种方式都验证了"CLI 可启动 + 模型可调用 + 回复正常"。API key 使用 DeepSeek（`DEEPSEEK_API_KEY` 环境变量）。
+![S6 冒烟测试（真实终端交互）](images/S6.png)
 
-![S6 冒烟测试](images/S6.png)
+> **S6 说明：** 上图为本机 Windows PowerShell 真实运行 `.\pi-test.bat` 进入交互模式的终端截图：`pi-test.bat --version` 输出 `1.5.2`；交互模式下输入"你好 Pi"后模型返回"你好。有什么可以帮你的？"，状态栏显示 `deepseek-v4-pro`、消耗 `15.3k ↓39`、`$0.007`、`0.5%/1.0M (auto)`。API key 使用 DeepSeek（`DEEPSEEK_API_KEY` 环境变量）。
 
 ---
 
@@ -161,7 +163,6 @@ Pi 调用 DeepSeek 模型，回复：**"你好。有什么可以帮你的？"**�
 | `npm install` ECONNRESET | 国内直连 npm registry 不稳定 | 改用淘宝镜像 `--registry=https://registry.npmmirror.com` |
 | `npm run build` 失败（generate-models 超时） | ai 模块需联网拉模型目录，Vercel AI Gateway 超时 | 改用 `npm run build:offline`，先 `npm run hydrate:model-data` |
 | `build:offline` 失败（model data missing） | zip 解压不含 gitignored 的 `providers/data` | `npm run hydrate:model-data` 生成模型数据后重试 |
-| pi-test.bat 交互模式无法在非交互终端运行 | 需要 TTY 交互输入 | 改用 `--print` 模式等效验证 |
 | DeepSeek 402 Insufficient Balance | 账户余额不足 | 充值后重试成功 |
 
 ---
